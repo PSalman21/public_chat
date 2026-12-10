@@ -1,3 +1,2 @@
 fastapi
-uvicorn[standart]
-websocket
+uvicorn[standard]
