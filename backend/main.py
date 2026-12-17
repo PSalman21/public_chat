@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+import json
 
 app = FastAPI()
 app.add_middleware(
@@ -64,7 +65,16 @@ async def websocket_endpoint(websocket: WebSocket, username: str):
 
     try:
         while True:
-            data = await websocket.receive_json()
+            try:
+                data = await websocket.receive_json()
+            except json.JSONDecodeError:
+                await websocket.send_json(system_message("Некорректный JSON"))
+                continue
+
+            if not isinstance(data, dict):
+                await websocket.send_json(system_message("Некорректный формат сообщения"))
+                continue
+
             text = str(data.get("text", "")).strip()
             if not text:
                 continue
